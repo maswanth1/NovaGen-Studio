@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { MessageSquare, Image as ImageIcon, Video, ArrowRight, Sparkles } from 'lucide-react';
+import { MessageSquare, Image as ImageIcon, Video, ArrowRight, Sparkles, ExternalLink, Mail, Shield } from 'lucide-react';
 import { TabType } from '../../types';
 
 interface HomePanelProps {
@@ -9,7 +9,7 @@ interface HomePanelProps {
 
 const HomePanel: React.FC<HomePanelProps> = ({ setActiveTab }) => {
   return (
-    <div className="flex flex-col items-center justify-center h-full min-h-[600px] text-center p-8 space-y-12 animate-in fade-in zoom-in-95 duration-500">
+    <div className="flex flex-col items-center justify-center h-full min-h-[600px] text-center p-8 space-y-12 animate-in fade-in zoom-in-95 duration-500 relative">
       
       <div className="space-y-6 max-w-3xl">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 text-xs font-medium animate-in fade-in slide-in-from-top-4 duration-700">
@@ -90,8 +90,25 @@ const HomePanel: React.FC<HomePanelProps> = ({ setActiveTab }) => {
         </button>
       </div>
 
-      <div className="pt-8 text-xs text-slate-600">
-        Powered by Google GenAI SDK · Vercel AI SDK · Fal.ai · Hugging Face
+      {/* Footer */}
+      <div className="pt-12 w-full flex flex-col items-center gap-4 border-t border-slate-800/50 mt-auto">
+        <div className="flex items-center gap-6 text-xs text-slate-500">
+          <a href="#" className="hover:text-indigo-400 transition-colors flex items-center gap-1.5">
+            <Shield size={12} />
+            Privacy Policy
+          </a>
+          <a href="#" className="hover:text-indigo-400 transition-colors flex items-center gap-1.5">
+            <Mail size={12} />
+            Contact Support
+          </a>
+          <a href="#" className="hover:text-indigo-400 transition-colors flex items-center gap-1.5">
+            <ExternalLink size={12} />
+            Documentation
+          </a>
+        </div>
+        <div className="text-[10px] text-slate-600">
+          Powered by Google GenAI SDK · Vercel AI SDK · Fal.ai · Hugging Face
+        </div>
       </div>
     </div>
   );

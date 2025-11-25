@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { User, LogOut, Home, MessageSquare, Image, Video } from 'lucide-react';
+import { User, LogOut, Home, MessageSquare, Image, Video, UserPlus } from 'lucide-react';
 import { User as UserType, TabType } from '../types';
 
 interface HeaderProps {
@@ -8,10 +8,11 @@ interface HeaderProps {
   activeTab: TabType;
   setActiveTab: (tab: TabType) => void;
   onLoginClick: () => void;
+  onSignupClick: () => void;
   onLogoutClick: () => void;
 }
 
-const Header: React.FC<HeaderProps> = ({ user, activeTab, setActiveTab, onLoginClick, onLogoutClick }) => {
+const Header: React.FC<HeaderProps> = ({ user, activeTab, setActiveTab, onLoginClick, onSignupClick, onLogoutClick }) => {
   
   const navItems: { id: TabType; label: string; icon: any }[] = [
     { id: 'home', label: 'Home', icon: Home },
@@ -78,13 +79,21 @@ const Header: React.FC<HeaderProps> = ({ user, activeTab, setActiveTab, onLoginC
              <span className="hidden sm:inline">Logout</span>
            </button>
           ) : (
-            <button 
-              onClick={onLoginClick}
-              className="flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white font-medium shadow-lg shadow-indigo-500/20 transition-all transform hover:-translate-y-0.5"
-            >
-              <User size={14} />
-              <span>Login</span>
-            </button>
+            <>
+              <button 
+                onClick={onLoginClick}
+                className="flex items-center gap-2 px-4 py-1.5 rounded-full text-slate-300 hover:text-white hover:bg-slate-800 transition-all"
+              >
+                <span>Login</span>
+              </button>
+              <button 
+                onClick={onSignupClick}
+                className="flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white font-medium shadow-lg shadow-indigo-500/20 transition-all transform hover:-translate-y-0.5"
+              >
+                <UserPlus size={14} />
+                <span className="hidden sm:inline">Sign Up</span>
+              </button>
+            </>
           )}
         </div>
       </div>

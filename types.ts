@@ -17,6 +17,8 @@ export interface ChatMessage {
   role: 'user' | 'model';
   text: string;
   timestamp: number;
+  image?: string;
+  mimeType?: string;
 }
 
 export interface ChatConfig {

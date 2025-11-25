@@ -7,6 +7,7 @@ import ChatPanel from './components/panels/ChatPanel';
 import ImagePanel from './components/panels/ImagePanel';
 import VideoPanel from './components/panels/VideoPanel';
 import LoginModal from './components/LoginModal';
+import ChatWidget from './components/ChatWidget';
 import { TabType, Model, User } from './types';
 import { INITIAL_MODELS } from './constants';
 
@@ -14,25 +15,39 @@ const App: React.FC = () => {
   const [activeTab, setActiveTab] = useState<TabType>('home');
   const [user, setUser] = useState<User | null>(null);
   const [isLoginOpen, setIsLoginOpen] = useState(false);
+  const [authMode, setAuthMode] = useState<'login' | 'signup'>('login');
   const [models, setModels] = useState<Model[]>(INITIAL_MODELS);
 
   // Load user from local storage
   useEffect(() => {
     const savedUser = localStorage.getItem('novaGenUser');
+    const savedEmail = localStorage.getItem('novaGenEmail');
     if (savedUser) {
-      setUser({ name: savedUser, email: '' });
+      setUser({ name: savedUser, email: savedEmail || '' });
     }
   }, []);
 
-  const handleLogin = (name: string) => {
-    setUser({ name, email: '' });
+  const handleAuth = (name: string, email: string) => {
+    setUser({ name, email });
     localStorage.setItem('novaGenUser', name);
+    localStorage.setItem('novaGenEmail', email);
     setIsLoginOpen(false);
   };
 
   const handleLogout = () => {
     setUser(null);
     localStorage.removeItem('novaGenUser');
+    localStorage.removeItem('novaGenEmail');
+  };
+
+  const openLogin = () => {
+    setAuthMode('login');
+    setIsLoginOpen(true);
+  };
+
+  const openSignup = () => {
+    setAuthMode('signup');
+    setIsLoginOpen(true);
   };
 
   const updateModelName = (id: string, newName: string) => {
@@ -63,7 +78,8 @@ const App: React.FC = () => {
                 user={user} 
                 activeTab={activeTab}
                 setActiveTab={setActiveTab}
-                onLoginClick={() => setIsLoginOpen(true)}
+                onLoginClick={openLogin}
+                onSignupClick={openSignup}
                 onLogoutClick={handleLogout}
             />
 
@@ -101,10 +117,13 @@ const App: React.FC = () => {
             </main>
         </div>
 
+        <ChatWidget />
+
         <LoginModal 
             isOpen={isLoginOpen} 
+            initialMode={authMode}
             onClose={() => setIsLoginOpen(false)} 
-            onLogin={handleLogin} 
+            onLogin={handleAuth} 
         />
     </div>
   );

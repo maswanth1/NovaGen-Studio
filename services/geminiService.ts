@@ -26,8 +26,10 @@ export const enhancePrompt = async (prompt: string, type: 'image' | 'video'): Pr
 
 export const streamChatResponse = async (
   message: string,
+  image: string | undefined,
+  mimeType: string | undefined,
   config: ChatConfig,
-  history: { role: 'user' | 'model'; parts: { text: string }[] }[],
+  history: { role: 'user' | 'model'; parts: { text?: string; inlineData?: any }[] }[],
   onChunk: (text: string) => void
 ) => {
   const apiKey = process.env.API_KEY;
@@ -37,14 +39,11 @@ export const streamChatResponse = async (
   }
 
   // Frontend Demo Protection: The Google GenAI SDK *only* supports Gemini models.
-  // Passing 'openai/gpt-4' or 'alibaba/qwen' to it will cause a 404 Not Found error.
   const modelId = config.modelId || 'gemini-2.5-flash';
   const isGoogleModel = modelId.includes('gemini') || modelId.includes('learnlm') || modelId.startsWith('google/');
 
   if (!isGoogleModel) {
-    // Simulate a response for 3rd party models to prevent app crash
     let simText = `[Demo Mode: ${modelId}]\n\nSince this is a client-side demo running on the Google GenAI SDK, I can only directly communicate with Gemini models. \n\nTo use ${modelId}, you would typically wire this frontend to a Vercel AI SDK backend or specific provider API. \n\nPlease select a "Gemini" model from the list to see real AI responses!`;
-    
     const chunks = simText.split(' ');
     for (let i = 0; i < chunks.length; i++) {
         await new Promise(r => setTimeout(r, 50));
@@ -55,20 +54,33 @@ export const streamChatResponse = async (
 
   try {
     const ai = getClient();
-    // Strip 'google/' prefix if present, as the SDK expects the clean model ID
     const cleanModelId = modelId.replace('google/', '');
 
-    const chat = ai.chats.create({
+    // If we have an image, or we want strict control over history structure, use generateContentStream
+    // This allows us to support Multimodal Chat (Image + Text) which `chats.create` sometimes complicates.
+    
+    // Construct the new user message
+    const newParts: any[] = [{ text: message }];
+    if (image) {
+      newParts.push({ inlineData: { data: image, mimeType: mimeType || 'image/png' } });
+    }
+
+    // Combine previous history with the new message
+    // history parts might need minor normalization to match SDK expectation if they came from custom state
+    const contents = [
+      ...history.map(h => ({ role: h.role, parts: h.parts })),
+      { role: 'user', parts: newParts }
+    ];
+
+    const result = await ai.models.generateContentStream({
       model: cleanModelId,
+      contents: contents,
       config: {
         systemInstruction: config.systemPrompt,
         temperature: config.temperature,
         maxOutputTokens: config.maxTokens,
-      },
-      history: history,
+      }
     });
-
-    const result = await chat.sendMessageStream({ message });
 
     for await (const chunk of result) {
       if (chunk.text) {
@@ -93,7 +105,6 @@ export const generateImage = async (config: ImageConfig): Promise<string[]> => {
   modelId = modelId.replace('google/', '');
 
   try {
-    // Imagen Models (Text-to-Image only for this simplified demo via generateImages)
     if (modelId.includes('imagen')) {
       const response = await ai.models.generateImages({
         model: modelId,
@@ -108,12 +119,8 @@ export const generateImage = async (config: ImageConfig): Promise<string[]> => {
       return response.generatedImages?.map(img => 
         `data:image/jpeg;base64,${img.image.imageBytes}`
       ) || [];
-    } 
-    // Gemini Models (Multimodal: supports Text+Image input for img2img and edit)
-    else {
+    } else {
       const parts: any[] = [];
-      
-      // If we have an input image (img2img or edit), add it to parts
       if (config.image && (config.mode === 'img2img' || config.mode === 'edit')) {
         parts.push({
           inlineData: {
@@ -122,8 +129,6 @@ export const generateImage = async (config: ImageConfig): Promise<string[]> => {
           }
         });
       }
-
-      // Add text prompt
       parts.push({ text: config.prompt });
 
       const imageConfig: any = {
@@ -134,15 +139,12 @@ export const generateImage = async (config: ImageConfig): Promise<string[]> => {
         imageConfig.imageSize = '1K';
       }
 
-      // Handle batch size by making parallel requests since generateContent typically returns one generation
       const batchSize = config.batchSize || 1;
       const promises = Array.from({ length: batchSize }).map(() => 
         ai.models.generateContent({
           model: modelId,
           contents: { parts },
-          config: {
-             imageConfig
-          }
+          config: { imageConfig }
         })
       );
 
@@ -180,7 +182,6 @@ export const generateVideo = async (config: VideoConfig): Promise<string | null>
   try {
     const videoParams: any = {
       model: modelId,
-      // Append negative prompt if present, as Veo/GenAI SDK currently handle it via prompt engineering
       prompt: config.negativePrompt 
         ? `${config.prompt} --no ${config.negativePrompt}` 
         : config.prompt,
@@ -191,7 +192,6 @@ export const generateVideo = async (config: VideoConfig): Promise<string | null>
       }
     };
 
-    // If img2vid mode and image exists, add it to params
     if (config.mode === 'img2vid' && config.image) {
       videoParams.image = {
         imageBytes: config.image,
@@ -201,15 +201,12 @@ export const generateVideo = async (config: VideoConfig): Promise<string | null>
 
     let operation = await ai.models.generateVideos(videoParams);
 
-    // Poll for completion
     while (!operation.done) {
-      await new Promise(resolve => setTimeout(resolve, 5000)); // 5s interval
+      await new Promise(resolve => setTimeout(resolve, 5000)); 
       operation = await ai.operations.getVideosOperation({ operation });
     }
 
     const videoUri = operation.response?.generatedVideos?.[0]?.video?.uri;
-    
-    // Append API key to fetch result if URI exists
     if (videoUri && process.env.API_KEY) {
       return `${videoUri}&key=${process.env.API_KEY}`;
     }
@@ -217,12 +214,8 @@ export const generateVideo = async (config: VideoConfig): Promise<string | null>
     return videoUri || null;
   } catch (error: any) {
     console.error("Video Generation Error:", error);
-    
-    // Construct a rich error object to help the UI decide what to show
     const errorObj = new Error("Video Generation Failed");
-    
     if (error.error) {
-      // Nested error object from Google API
       errorObj.message = error.error.message || error.message;
       // @ts-ignore
       errorObj.status = error.error.status || error.status;
@@ -231,7 +224,6 @@ export const generateVideo = async (config: VideoConfig): Promise<string | null>
     } else {
       errorObj.message = error.message;
     }
-    
     throw errorObj;
   }
 };

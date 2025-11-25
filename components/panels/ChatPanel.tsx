@@ -1,6 +1,6 @@
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Send, Bot, User as UserIcon, Loader2, RefreshCw, MessageSquarePlus, History, ChevronDown, Check, SlidersHorizontal, Search, X } from 'lucide-react';
+import { Send, Bot, User as UserIcon, Loader2, RefreshCw, MessageSquarePlus, History, ChevronDown, Check, SlidersHorizontal, Search, X, Paperclip, Image as ImageIcon } from 'lucide-react';
 import { Model, ChatConfig, ChatMessage } from '../../types';
 import { streamChatResponse } from '../../services/geminiService';
 import { DEFAULT_SYSTEM_PROMPT } from '../../constants';
@@ -26,7 +26,7 @@ const SYSTEM_PROMPT_TEMPLATES = [
 
 const ChatPanel: React.FC<ChatPanelProps> = ({ models }) => {
   const [messages, setMessages] = useState<ChatMessage[]>([
-    { id: '1', role: 'model', text: "Hi! I'm ready to chat. Configure my settings on the left and send a message below.", timestamp: Date.now() }
+    { id: '1', role: 'model', text: "Hi! I'm ready to chat. I can also analyze images if you attach them!", timestamp: Date.now() }
   ]);
   const [sessions, setSessions] = useState<ChatSession[]>([]);
   const [showHistory, setShowHistory] = useState(false);
@@ -35,11 +35,11 @@ const ChatPanel: React.FC<ChatPanelProps> = ({ models }) => {
   const [modelSearch, setModelSearch] = useState('');
   
   const [input, setInput] = useState('');
+  const [attachedImage, setAttachedImage] = useState<{ data: string; mimeType: string } | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  // Default to a known working Google model to avoid 404s on initial load
   const defaultModelId = models.find(m => m.id === 'google/gemini-2.5-flash')?.id || 'google/gemini-2.5-flash';
 
   const [config, setConfig] = useState<ChatConfig>({
@@ -64,7 +64,7 @@ const ChatPanel: React.FC<ChatPanelProps> = ({ models }) => {
 
   useEffect(() => {
     scrollToBottom();
-  }, [messages]);
+  }, [messages, attachedImage]);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -79,7 +79,6 @@ const ChatPanel: React.FC<ChatPanelProps> = ({ models }) => {
   }, []);
 
   const saveCurrentSession = () => {
-    // Only save if there's user interaction
     if (messages.length > 1) {
       const firstUserMsg = messages.find(m => m.role === 'user');
       const title = firstUserMsg ? firstUserMsg.text.slice(0, 30) + (firstUserMsg.text.length > 30 ? '...' : '') : 'New Conversation';
@@ -98,6 +97,7 @@ const ChatPanel: React.FC<ChatPanelProps> = ({ models }) => {
     saveCurrentSession();
     setMessages([{ id: Date.now().toString(), role: 'model', text: "Ready for a new topic!", timestamp: Date.now() }]);
     setInput('');
+    setAttachedImage(null);
     setShowHistory(false);
   };
 
@@ -116,18 +116,42 @@ const ChatPanel: React.FC<ChatPanelProps> = ({ models }) => {
       }
   };
 
+  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const base64String = reader.result as string;
+        const base64Data = base64String.split(',')[1];
+        setAttachedImage({ 
+          data: base64Data,
+          mimeType: file.type
+        });
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    }
+  };
+
   const handleSend = async () => {
-    if (!input.trim() || isGenerating) return;
+    if ((!input.trim() && !attachedImage) || isGenerating) return;
 
     const userMsg: ChatMessage = {
       id: Date.now().toString(),
       role: 'user',
       text: input,
+      image: attachedImage?.data,
+      mimeType: attachedImage?.mimeType,
       timestamp: Date.now(),
     };
 
+    // Store current image locally to send, then clear state
+    const imageToSend = attachedImage?.data;
+    const mimeToSend = attachedImage?.mimeType;
+
     setMessages(prev => [...prev, userMsg]);
     setInput('');
+    setAttachedImage(null);
     setIsGenerating(true);
 
     const aiMsgId = (Date.now() + 1).toString();
@@ -137,14 +161,23 @@ const ChatPanel: React.FC<ChatPanelProps> = ({ models }) => {
       .filter(m => m.id !== '1' && !m.text.includes("Ready for a new topic")) 
       .map(m => ({
         role: m.role,
-        parts: [{ text: m.text }]
+        parts: m.image 
+          ? [{ text: m.text }, { inlineData: { data: m.image, mimeType: m.mimeType || 'image/png' } }] 
+          : [{ text: m.text }]
       }));
 
     let accumulatedText = '';
 
+    // If sending an image, use Gemini 3 Pro Preview as requested/suggested for better analysis
+    const effectiveConfig = imageToSend 
+      ? { ...config, modelId: 'google/gemini-3-pro-preview' }
+      : config;
+
     await streamChatResponse(
       userMsg.text,
-      config,
+      imageToSend,
+      mimeToSend,
+      effectiveConfig,
       history,
       (chunk) => {
         accumulatedText += chunk;
@@ -246,22 +279,11 @@ const ChatPanel: React.FC<ChatPanelProps> = ({ models }) => {
                                             {m.provider}
                                         </span>
                                     </div>
-                                    {m.description && (
-                                        <p className="text-[10px] text-slate-500 mt-0.5 leading-relaxed line-clamp-2 group-hover:text-slate-400 pl-6">
-                                            {m.description}
-                                        </p>
-                                    )}
                                 </button>
                             ))
                         )}
                     </div>
                 </div>
-            )}
-            
-            {selectedModel?.description && !isModelDropdownOpen && (
-                 <p className="text-[10px] text-slate-500 leading-relaxed px-1">
-                    {selectedModel.description}
-                 </p>
             )}
         </div>
 
@@ -285,43 +307,6 @@ const ChatPanel: React.FC<ChatPanelProps> = ({ models }) => {
                 className="w-full flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-300 focus:ring-1 focus:ring-indigo-500 outline-none resize-none leading-relaxed"
                 placeholder="You are a helpful assistant..."
             />
-            {config.systemPrompt !== DEFAULT_SYSTEM_PROMPT && (
-                <button 
-                    onClick={() => setConfig({ ...config, systemPrompt: DEFAULT_SYSTEM_PROMPT })}
-                    className="text-[10px] text-slate-500 hover:text-slate-300 self-end"
-                >
-                    Clear Prompt
-                </button>
-            )}
-        </div>
-
-        <div className="space-y-4 pt-2 border-t border-slate-800">
-            <div className="space-y-2">
-                <div className="flex justify-between">
-                    <label className="text-xs font-medium text-slate-400">Temperature</label>
-                    <span className="text-xs text-slate-500 font-mono">{config.temperature}</span>
-                </div>
-                <input 
-                    type="range" 
-                    min="0" max="2" step="0.1"
-                    value={config.temperature}
-                    onChange={(e) => setConfig({ ...config, temperature: parseFloat(e.target.value) })}
-                    className="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-indigo-500"
-                />
-            </div>
-            <div className="space-y-2">
-                <div className="flex justify-between">
-                    <label className="text-xs font-medium text-slate-400">Max Tokens</label>
-                    <span className="text-xs text-slate-500 font-mono">{config.maxTokens}</span>
-                </div>
-                <input 
-                    type="range" 
-                    min="128" max="8192" step="128"
-                    value={config.maxTokens}
-                    onChange={(e) => setConfig({ ...config, maxTokens: parseInt(e.target.value) })}
-                    className="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-indigo-500"
-                />
-            </div>
         </div>
     </>
   );
@@ -334,7 +319,7 @@ const ChatPanel: React.FC<ChatPanelProps> = ({ models }) => {
         <ConfigContent />
       </div>
 
-      {/* Mobile Configuration Modal/Overlay */}
+      {/* Mobile Configuration Modal */}
       {showMobileSettings && (
         <div className="fixed inset-0 z-40 lg:hidden">
             <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setShowMobileSettings(false)} />
@@ -361,7 +346,6 @@ const ChatPanel: React.FC<ChatPanelProps> = ({ models }) => {
                 </span>
             </div>
             <div className="flex gap-2">
-                {/* Mobile Settings Toggle */}
                 <button 
                     onClick={() => setShowMobileSettings(true)}
                     className="lg:hidden p-1.5 rounded-lg bg-slate-800/50 text-slate-400 hover:text-white border border-transparent"
@@ -387,26 +371,22 @@ const ChatPanel: React.FC<ChatPanelProps> = ({ models }) => {
         </div>
 
         <div className="flex flex-1 overflow-hidden relative">
-            {/* History Sidebar Overlay */}
+            {/* History Sidebar */}
             <div className={`absolute inset-y-0 left-0 w-64 bg-slate-950/95 backdrop-blur-xl border-r border-slate-800 z-20 transform transition-transform duration-300 ${showHistory ? 'translate-x-0' : '-translate-x-full'}`}>
                 <div className="p-4 border-b border-slate-800">
                     <h4 className="text-sm font-semibold text-slate-200">Chat History</h4>
                 </div>
                 <div className="overflow-y-auto h-full pb-20 p-2 space-y-1">
-                    {sessions.length === 0 ? (
-                        <div className="p-4 text-center text-xs text-slate-500">No previous chats</div>
-                    ) : (
-                        sessions.map(session => (
-                            <button
-                                key={session.id}
-                                onClick={() => loadSession(session)}
-                                className="w-full text-left p-3 rounded-xl hover:bg-slate-800/50 group transition-all"
-                            >
-                                <div className="text-xs font-medium text-slate-300 truncate group-hover:text-indigo-400 mb-1">{session.title}</div>
-                                <div className="text-[10px] text-slate-600">{new Date(session.timestamp).toLocaleDateString()}</div>
-                            </button>
-                        ))
-                    )}
+                    {sessions.map(session => (
+                        <button
+                            key={session.id}
+                            onClick={() => loadSession(session)}
+                            className="w-full text-left p-3 rounded-xl hover:bg-slate-800/50 group transition-all"
+                        >
+                            <div className="text-xs font-medium text-slate-300 truncate group-hover:text-indigo-400 mb-1">{session.title}</div>
+                            <div className="text-[10px] text-slate-600">{new Date(session.timestamp).toLocaleDateString()}</div>
+                        </button>
+                    ))}
                 </div>
             </div>
 
@@ -421,11 +401,16 @@ const ChatPanel: React.FC<ChatPanelProps> = ({ models }) => {
                         }`}>
                             {msg.role === 'user' ? <UserIcon size={16} /> : <Bot size={16} />}
                         </div>
-                        <div className={`max-w-[85%] rounded-2xl px-5 py-3.5 text-sm leading-relaxed shadow-md ${
+                        <div className={`max-w-[85%] rounded-2xl px-5 py-3.5 text-sm leading-relaxed shadow-md flex flex-col gap-2 ${
                             msg.role === 'user' 
                             ? 'bg-indigo-600 text-white rounded-tr-sm' 
                             : 'bg-slate-800 text-slate-200 rounded-tl-sm border border-slate-700/50'
                         }`}>
+                            {msg.image && (
+                                <div className="rounded-xl overflow-hidden max-w-xs border border-white/20">
+                                    <img src={`data:${msg.mimeType || 'image/png'};base64,${msg.image}`} alt="Attached" className="w-full h-auto" />
+                                </div>
+                            )}
                             <div className="whitespace-pre-wrap font-sans">{msg.text}</div>
                             {msg.role === 'model' && isGenerating && msg.id === messages[messages.length - 1].id && (
                                 <span className="inline-block w-1.5 h-4 ml-1 bg-indigo-400 animate-pulse align-middle"></span>
@@ -439,7 +424,32 @@ const ChatPanel: React.FC<ChatPanelProps> = ({ models }) => {
 
         {/* Input Area */}
         <div className="p-4 bg-slate-950 border-t border-slate-800 z-10">
-            <div className="relative max-w-4xl mx-auto">
+            {/* Image Preview */}
+            {attachedImage && (
+                <div className="absolute bottom-24 left-6 z-20 animate-in slide-in-from-bottom-2 fade-in">
+                    <div className="relative group">
+                        <img 
+                            src={`data:${attachedImage.mimeType};base64,${attachedImage.data}`} 
+                            alt="Upload preview" 
+                            className="h-20 w-auto rounded-lg border border-slate-700 shadow-lg bg-slate-900"
+                        />
+                        <button 
+                            onClick={() => setAttachedImage(null)}
+                            className="absolute -top-2 -right-2 p-1 bg-slate-800 text-white rounded-full border border-slate-600 hover:bg-red-500 transition-colors"
+                        >
+                            <X size={12} />
+                        </button>
+                    </div>
+                </div>
+            )}
+
+            <div className="relative max-w-4xl mx-auto flex items-end gap-2">
+                {/* Attachment Button */}
+                <label className="p-3.5 rounded-xl bg-slate-900 border border-slate-700 hover:bg-slate-800 cursor-pointer text-slate-400 hover:text-white transition-all shadow-sm flex-shrink-0">
+                    <Paperclip size={20} />
+                    <input type="file" className="hidden" accept="image/*" onChange={handleImageUpload} />
+                </label>
+
                 <textarea
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
@@ -449,14 +459,14 @@ const ChatPanel: React.FC<ChatPanelProps> = ({ models }) => {
                             handleSend();
                         }
                     }}
-                    placeholder={`Message ${selectedModel?.name || 'AI'}...`}
+                    placeholder={attachedImage ? "Ask something about this image..." : `Message ${selectedModel?.name || 'AI'}...`}
                     className="w-full bg-slate-900 border border-slate-700 rounded-xl pl-5 pr-14 py-3.5 text-sm text-slate-200 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 outline-none resize-none shadow-inner custom-scrollbar"
                     style={{ minHeight: '52px', maxHeight: '120px' }}
                 />
                 <button 
                     onClick={handleSend}
-                    disabled={isGenerating || !input.trim()}
-                    className="absolute right-2.5 bottom-2.5 p-2 rounded-lg bg-indigo-600 text-white hover:bg-indigo-500 disabled:opacity-50 disabled:bg-slate-700 disabled:cursor-not-allowed transition-all shadow-lg shadow-indigo-500/20"
+                    disabled={isGenerating || (!input.trim() && !attachedImage)}
+                    className="absolute right-2 bottom-2 p-2 rounded-lg bg-indigo-600 text-white hover:bg-indigo-500 disabled:opacity-50 disabled:bg-slate-700 disabled:cursor-not-allowed transition-all shadow-lg shadow-indigo-500/20"
                 >
                     {isGenerating ? <Loader2 size={18} className="animate-spin" /> : <Send size={18} />}
                 </button>

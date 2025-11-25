@@ -21,6 +21,14 @@ export const INITIAL_MODELS: Model[] = [
     logoUrl: 'https://www.gstatic.com/lamda/images/gemini_sparkle_v002_d4735304ff6292a690345.svg'
   },
   { 
+    id: 'google/gemini-3-pro-preview', 
+    name: 'Gemini 3 Pro (Preview)', 
+    provider: 'Google', 
+    type: 'chat', 
+    description: 'Next-gen model with advanced reasoning and image understanding capabilities.',
+    logoUrl: 'https://www.gstatic.com/lamda/images/gemini_sparkle_v002_d4735304ff6292a690345.svg'
+  },
+  { 
     id: 'google/gemini-2.0-flash', 
     name: 'Gemini 2.0 Flash', 
     provider: 'Google', 
