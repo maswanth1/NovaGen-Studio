@@ -1,0 +1,5 @@
+{
+  "name": "NovaGen Studio",
+  "description": "A premium, dark-themed AI studio interface for Chat, Image, and Video generation management. Features a glassmorphism UI, comprehensive model settings, and integrated Google Gemini chat capabilities.",
+  "requestFramePermissions": []
+}
