@@ -82,17 +82,22 @@ const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab, models, onUp
         </div>
         
         {showModelManager && (
-          <div className="bg-slate-950 rounded-lg p-3 border border-slate-800 space-y-4 max-h-60 overflow-y-auto custom-scrollbar animate-in fade-in slide-in-from-bottom-2 duration-200">
+          <div className="bg-slate-950 rounded-lg p-3 border border-slate-800 space-y-4 max-h-96 overflow-y-auto custom-scrollbar animate-in fade-in slide-in-from-bottom-2 duration-200">
             {['chat', 'image', 'video'].map((type) => {
               const groupModels = models.filter(m => m.type === type);
               if (groupModels.length === 0) return null;
               return (
                 <div key={type}>
-                  <h4 className="text-[10px] uppercase font-bold text-slate-500 mb-1.5">{type} Models</h4>
+                  <h4 className="text-[10px] uppercase font-bold text-slate-500 mb-1.5 sticky top-0 bg-slate-950 py-1 z-10">{type} Models</h4>
                   <div className="space-y-2">
                     {groupModels.map(m => (
                       <div key={m.id} className="flex flex-col gap-1">
-                        <span className="text-[10px] text-slate-600 font-mono truncate">{m.id}</span>
+                         <div className="flex items-center gap-2">
+                            {m.logoUrl && (
+                                <img src={m.logoUrl} alt={m.provider} className="w-3 h-3 object-contain rounded-full bg-slate-100/10 shrink-0" />
+                            )}
+                            <span className="text-[10px] text-slate-600 font-mono truncate flex-1">{m.id}</span>
+                         </div>
                         <input 
                           type="text" 
                           value={m.name}

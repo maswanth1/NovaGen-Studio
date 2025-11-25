@@ -67,7 +67,7 @@ const App: React.FC = () => {
                 onLogoutClick={handleLogout}
             />
 
-            <main className="flex flex-col md:flex-row gap-6 px-4 pb-8 flex-1">
+            <main className="flex flex-col md:flex-row gap-6 px-4 pb-8 flex-1 overflow-hidden">
                 {activeTab !== 'home' && (
                   <Sidebar 
                       activeTab={activeTab} 
@@ -77,11 +77,26 @@ const App: React.FC = () => {
                   />
                 )}
 
-                <section className="flex-1 min-w-0 animate-in fade-in slide-in-from-bottom-4 duration-500">
-                    {activeTab === 'home' && <HomePanel setActiveTab={setActiveTab} />}
-                    {activeTab === 'chat' && <ChatPanel models={models} />}
-                    {activeTab === 'image' && <ImagePanel models={models} />}
-                    {activeTab === 'video' && <VideoPanel models={models} />}
+                <section className="flex-1 min-w-0 flex flex-col h-full relative">
+                    {/* Home Panel is lightweight, can be unmounted */}
+                    {activeTab === 'home' && (
+                        <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 h-full">
+                           <HomePanel setActiveTab={setActiveTab} />
+                        </div>
+                    )}
+                    
+                    {/* Keep other panels mounted to preserve state/history */}
+                    <div className={activeTab === 'chat' ? 'h-full animate-in fade-in' : 'hidden'}>
+                        <ChatPanel models={models} />
+                    </div>
+                    
+                    <div className={activeTab === 'image' ? 'h-full animate-in fade-in' : 'hidden'}>
+                        <ImagePanel models={models} />
+                    </div>
+
+                    <div className={activeTab === 'video' ? 'h-full animate-in fade-in' : 'hidden'}>
+                        <VideoPanel models={models} />
+                    </div>
                 </section>
             </main>
         </div>

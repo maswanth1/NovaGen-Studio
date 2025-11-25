@@ -6,8 +6,10 @@ export interface Model {
   name: string;
   provider: string;
   type: 'chat' | 'image' | 'video' | 'embedding' | 'safety' | 'other';
+  description?: string; // Brief description of the model capabilities
   generationTime?: number; // Estimated generation time in seconds
   outputDuration?: number; // Length of the generated video in seconds
+  logoUrl?: string;
 }
 
 export interface ChatMessage {
@@ -41,7 +43,7 @@ export interface ImageConfig {
 }
 
 export interface VideoConfig {
-  mode: 'txt2vid' | 'img2vid' | 'interp';
+  mode: 'txt2vid' | 'img2vid' | 'interp' | 'edit';
   modelId: string;
   prompt: string;
   negativePrompt: string;

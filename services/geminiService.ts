@@ -5,6 +5,25 @@ import { ChatConfig, ImageConfig, VideoConfig } from "../types";
 // Helper to ensure we always get a fresh client, especially if the user selects a key for Video
 const getClient = () => new GoogleGenAI({ apiKey: process.env.API_KEY || '' });
 
+export const enhancePrompt = async (prompt: string, type: 'image' | 'video'): Promise<string> => {
+  const ai = getClient();
+  const modelId = 'gemini-3-pro-preview';
+
+  try {
+    const response = await ai.models.generateContent({
+      model: modelId,
+      contents: `Rewrite the following simple ${type} prompt into a detailed, high-quality, descriptive prompt optimized for generative AI. Keep it under 100 words. Output ONLY the enhanced prompt.
+      
+      Original Prompt: "${prompt}"`,
+    });
+    
+    return response.text?.trim() || prompt;
+  } catch (error) {
+    console.warn("Prompt enhancement failed, using original.", error);
+    return prompt;
+  }
+};
+
 export const streamChatResponse = async (
   message: string,
   config: ChatConfig,
@@ -17,13 +36,30 @@ export const streamChatResponse = async (
     return;
   }
 
+  // Frontend Demo Protection: The Google GenAI SDK *only* supports Gemini models.
+  // Passing 'openai/gpt-4' or 'alibaba/qwen' to it will cause a 404 Not Found error.
+  const modelId = config.modelId || 'gemini-2.5-flash';
+  const isGoogleModel = modelId.includes('gemini') || modelId.includes('learnlm') || modelId.startsWith('google/');
+
+  if (!isGoogleModel) {
+    // Simulate a response for 3rd party models to prevent app crash
+    let simText = `[Demo Mode: ${modelId}]\n\nSince this is a client-side demo running on the Google GenAI SDK, I can only directly communicate with Gemini models. \n\nTo use ${modelId}, you would typically wire this frontend to a Vercel AI SDK backend or specific provider API. \n\nPlease select a "Gemini" model from the list to see real AI responses!`;
+    
+    const chunks = simText.split(' ');
+    for (let i = 0; i < chunks.length; i++) {
+        await new Promise(r => setTimeout(r, 50));
+        onChunk(chunks[i] + ' ');
+    }
+    return;
+  }
+
   try {
     const ai = getClient();
     // Strip 'google/' prefix if present, as the SDK expects the clean model ID
-    const modelId = (config.modelId || 'gemini-2.5-flash').replace('google/', '');
+    const cleanModelId = modelId.replace('google/', '');
 
     const chat = ai.chats.create({
-      model: modelId,
+      model: cleanModelId,
       config: {
         systemInstruction: config.systemPrompt,
         temperature: config.temperature,
@@ -41,7 +77,13 @@ export const streamChatResponse = async (
     }
   } catch (error: any) {
     console.error("Gemini Chat API Error:", error);
-    onChunk(`\n[System Error]: ${error.message || "Unknown error occurred."}`);
+    
+    let errorMsg = error.message || "Unknown error occurred.";
+    if (error.message?.includes('404') || error.status === 404) {
+        errorMsg = "Model not found or not supported in this region. Please try 'Gemini 2.5 Flash'.";
+    }
+    
+    onChunk(`\n[System Error]: ${errorMsg}`);
   }
 };
 
@@ -92,14 +134,26 @@ export const generateImage = async (config: ImageConfig): Promise<string[]> => {
         imageConfig.imageSize = '1K';
       }
 
-      const response = await ai.models.generateContent({
-        model: modelId,
-        contents: { parts },
-        config: {
-           imageConfig
-        }
+      // Handle batch size by making parallel requests since generateContent typically returns one generation
+      const batchSize = config.batchSize || 1;
+      const promises = Array.from({ length: batchSize }).map(() => 
+        ai.models.generateContent({
+          model: modelId,
+          contents: { parts },
+          config: {
+             imageConfig
+          }
+        })
+      );
+
+      const responses = await Promise.all(promises);
+      const allImages: string[] = [];
+      
+      responses.forEach(response => {
+        allImages.push(...extractImagesFromContent(response));
       });
-      return extractImagesFromContent(response);
+      
+      return allImages;
     }
   } catch (error: any) {
     console.error("Image Generation Error:", error);

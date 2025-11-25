@@ -3,166 +3,460 @@ import { Model } from './types';
 
 export const INITIAL_MODELS: Model[] = [
   // --- CHAT MODELS ---
-  { id: 'alibaba/qwen-3-235b', name: 'Qwen3 235B A22B Instruct', provider: 'Vercel', type: 'chat' },
-  { id: 'alibaba/qwen-3-32b', name: 'Qwen 3.32B', provider: 'Vercel', type: 'chat' },
-  { id: 'alibaba/qwen3-coder', name: 'Qwen3 Coder 480B', provider: 'Vercel', type: 'chat' },
-  { id: 'alibaba/qwen3-coder-30b-a3b', name: 'Qwen 3 Coder 30B', provider: 'Vercel', type: 'chat' },
-  { id: 'alibaba/qwen3-coder-plus', name: 'Qwen3 Coder Plus', provider: 'Vercel', type: 'chat' },
-  { id: 'alibaba/qwen3-max', name: 'Qwen3 Max', provider: 'Vercel', type: 'chat' },
-  { id: 'anthropic/claude-3.5-sonnet', name: 'Claude 3.5 Sonnet', provider: 'Vercel', type: 'chat' },
-  { id: 'anthropic/claude-3.5-sonnet-20240620', name: 'Claude 3.5 Sonnet (Old)', provider: 'Vercel', type: 'chat' },
-  { id: 'anthropic/claude-3.7-sonnet', name: 'Claude 3.7 Sonnet', provider: 'Vercel', type: 'chat' },
-  { id: 'anthropic/claude-haiku-4.5', name: 'Claude Haiku 4.5', provider: 'Vercel', type: 'chat' },
-  { id: 'anthropic/claude-sonnet-4', name: 'Claude Sonnet 4', provider: 'Vercel', type: 'chat' },
-  { id: 'anthropic/claude-sonnet-4.5', name: 'Claude Sonnet 4.5', provider: 'Vercel', type: 'chat' },
-  { id: 'deepseek/deepseek-r1', name: 'DeepSeek-R1', provider: 'Vercel', type: 'chat' },
-  { id: 'deepseek/deepseek-v3', name: 'DeepSeek V3', provider: 'Vercel', type: 'chat' },
-  { id: 'deepseek/deepseek-v3.1', name: 'DeepSeek V3.1', provider: 'Vercel', type: 'chat' },
-  { id: 'deepseek/deepseek-v3.1-terminus', name: 'DeepSeek V3.1 Terminus', provider: 'Vercel', type: 'chat' },
-  { id: 'deepseek/deepseek-v3.2-exp', name: 'DeepSeek V3.2 Exp', provider: 'Vercel', type: 'chat' },
-  { id: 'deepseek/deepseek-v3.2-exp-thinking', name: 'DeepSeek V3.2 Thinking', provider: 'Vercel', type: 'chat' },
-  { id: 'google/gemini-2.0-flash', name: 'Gemini 2.0 Flash', provider: 'Vercel', type: 'chat' },
-  { id: 'google/gemini-2.0-flash-lite', name: 'Gemini 2.0 Flash Lite', provider: 'Vercel', type: 'chat' },
-  { id: 'google/gemini-2.5-flash', name: 'Gemini 2.5 Flash', provider: 'Google', type: 'chat' },
-  { id: 'google/gemini-2.5-flash-lite', name: 'Gemini 2.5 Flash Lite', provider: 'Vercel', type: 'chat' },
-  { id: 'google/gemini-2.5-flash-lite-preview-09-2025', name: 'Gemini 2.5 Flash Lite Preview', provider: 'Vercel', type: 'chat' },
-  { id: 'google/gemini-2.5-flash-preview-09-2025', name: 'Gemini 2.5 Flash Preview', provider: 'Vercel', type: 'chat' },
-  { id: 'google/gemini-2.5-pro', name: 'Gemini 2.5 Pro', provider: 'Google', type: 'chat' },
-  { id: 'google/gemini-3-pro-preview', name: 'Gemini 3 Pro Preview', provider: 'Google', type: 'chat' },
-  { id: 'meituan/longcat-flash-chat', name: 'LongCat Flash Chat', provider: 'Vercel', type: 'chat' },
-  { id: 'meituan/longcat-flash-thinking', name: 'LongCat Flash Thinking', provider: 'Vercel', type: 'chat' },
-  { id: 'minimax/minimax-m2', name: 'MiniMax M2', provider: 'Vercel', type: 'chat' },
-  { id: 'mistral/codestral', name: 'Mistral Codestral', provider: 'Vercel', type: 'chat' },
-  { id: 'mistral/devstral-small', name: 'Devstral Small', provider: 'Vercel', type: 'chat' },
-  { id: 'mistral/magistral-medium', name: 'Magistral Medium', provider: 'Vercel', type: 'chat' },
-  { id: 'mistral/magistral-small', name: 'Magistral Small', provider: 'Vercel', type: 'chat' },
-  { id: 'mistral/mistral-large', name: 'Mistral Large', provider: 'Vercel', type: 'chat' },
-  { id: 'moonshotai/kimi-k2', name: 'Kimi K2', provider: 'Vercel', type: 'chat' },
-  { id: 'moonshotai/kimi-k2-0905', name: 'Kimi K2 0905', provider: 'Vercel', type: 'chat' },
-  { id: 'moonshotai/kimi-k2-thinking', name: 'Kimi K2 Thinking', provider: 'Vercel', type: 'chat' },
-  { id: 'moonshotai/kimi-k2-thinking-turbo', name: 'Kimi K2 Thinking Turbo', provider: 'Vercel', type: 'chat' },
-  { id: 'moonshotai/kimi-k2-turbo', name: 'Kimi K2 Turbo', provider: 'Vercel', type: 'chat' },
-  { id: 'openai/gpt-4.1', name: 'GPT-4.1', provider: 'Vercel', type: 'chat' },
-  { id: 'openai/gpt-4.1-mini', name: 'GPT-4.1 mini', provider: 'Vercel', type: 'chat' },
-  { id: 'openai/gpt-5', name: 'GPT-5', provider: 'Vercel', type: 'chat' },
-  { id: 'openai/gpt-5-chat', name: 'GPT-5 Chat', provider: 'Vercel', type: 'chat' },
-  { id: 'openai/gpt-5-codex', name: 'GPT-5 Codex', provider: 'Vercel', type: 'chat' },
-  { id: 'openai/gpt-5-mini', name: 'GPT-5 mini', provider: 'Vercel', type: 'chat' },
-  { id: 'openai/gpt-5-nano', name: 'GPT-5 nano', provider: 'Vercel', type: 'chat' },
-  { id: 'openai/gpt-5.1-codex', name: 'GPT-5.1 Codex', provider: 'Vercel', type: 'chat' },
-  { id: 'openai/gpt-5.1-codex-mini', name: 'GPT-5.1 Codex mini', provider: 'Vercel', type: 'chat' },
-  { id: 'openai/gpt-5.1-instant', name: 'GPT-5.1 Instant', provider: 'Vercel', type: 'chat' },
-  { id: 'openai/gpt-5.1-thinking', name: 'GPT 5.1 Thinking', provider: 'Vercel', type: 'chat' },
-  { id: 'openai/o3', name: 'o3', provider: 'Vercel', type: 'chat' },
-  { id: 'openai/o3-deep-research', name: 'o3 Deep Research', provider: 'Vercel', type: 'chat' },
-  { id: 'openai/o3-mini', name: 'o3 mini', provider: 'Vercel', type: 'chat' },
-  { id: 'perplexity/sonar', name: 'Sonar', provider: 'Vercel', type: 'chat' },
-  { id: 'perplexity/sonar-reasoning', name: 'Sonar Reasoning', provider: 'Vercel', type: 'chat' },
-  { id: 'stealth/sonoma-dusk-alpha', name: 'Sonoma Dusk Alpha', provider: 'Vercel', type: 'chat' },
-  { id: 'stealth/sonoma-sky-alpha', name: 'Sonoma Sky Alpha', provider: 'Vercel', type: 'chat' },
-  { id: 'xai/grok-3', name: 'Grok 3', provider: 'Vercel', type: 'chat' },
-  { id: 'xai/grok-3-fast', name: 'Grok 3 Fast', provider: 'Vercel', type: 'chat' },
-  { id: 'xai/grok-3-mini', name: 'Grok 3 Mini', provider: 'Vercel', type: 'chat' },
-  { id: 'xai/grok-3-mini-fast', name: 'Grok 3 Mini Fast', provider: 'Vercel', type: 'chat' },
-  { id: 'xai/grok-4', name: 'Grok 4', provider: 'Vercel', type: 'chat' },
-  { id: 'xai/grok-4-fast-non-reasoning', name: 'Grok 4 Fast (Non-Reasoning)', provider: 'Vercel', type: 'chat' },
-  { id: 'xai/grok-4-fast-reasoning', name: 'Grok 4 Fast (Reasoning)', provider: 'Vercel', type: 'chat' },
-  { id: 'xai/grok-4.1-fast-non-reasoning', name: 'Grok 4.1 Fast (NR)', provider: 'Vercel', type: 'chat' },
-  { id: 'xai/grok-4.1-fast-reasoning', name: 'Grok 4.1 Fast (R)', provider: 'Vercel', type: 'chat' },
-  { id: 'xai/grok-code-fast-1', name: 'Grok Code Fast 1', provider: 'Vercel', type: 'chat' },
-  { id: 'zai/glm-4.5', name: 'GLM-4.5', provider: 'Vercel', type: 'chat' },
-  { id: 'zai/glm-4.5-air', name: 'GLM 4.5 Air', provider: 'Vercel', type: 'chat' },
-  { id: 'zai/glm-4.5v', name: 'GLM 4.5V', provider: 'Vercel', type: 'chat' },
-  { id: 'zai/glm-4.6', name: 'GLM 4.6', provider: 'Vercel', type: 'chat' },
-  { id: 'free/inclusionAI/Ling-1T:featherless-ai', name: 'Ling-1T', provider: 'HuggingFace', type: 'chat' },
-  { id: 'free/MiniMaxAI/MiniMax-M2:novita', name: 'MiniMax M2 (Free)', provider: 'MiniMaxAI', type: 'chat' },
+  // Google
+  { 
+    id: 'google/gemini-2.5-flash', 
+    name: 'Gemini 2.5 Flash', 
+    provider: 'Google', 
+    type: 'chat', 
+    description: 'Google\'s fastest multimodal model, optimized for high-frequency tasks.',
+    logoUrl: 'https://www.gstatic.com/lamda/images/gemini_sparkle_v002_d4735304ff6292a690345.svg'
+  },
+  { 
+    id: 'google/gemini-2.5-pro', 
+    name: 'Gemini 2.5 Pro', 
+    provider: 'Google', 
+    type: 'chat', 
+    description: 'Advanced reasoning model for complex problem solving and coding.',
+    logoUrl: 'https://www.gstatic.com/lamda/images/gemini_sparkle_v002_d4735304ff6292a690345.svg'
+  },
+  { 
+    id: 'google/gemini-2.0-flash', 
+    name: 'Gemini 2.0 Flash', 
+    provider: 'Google', 
+    type: 'chat', 
+    description: 'Previous generation fast model with good general capabilities.',
+    logoUrl: 'https://www.gstatic.com/lamda/images/gemini_sparkle_v002_d4735304ff6292a690345.svg'
+  },
+  { 
+    id: 'google/gemini-2.0-flash-lite', 
+    name: 'Gemini 2.0 Flash Lite', 
+    provider: 'Google', 
+    type: 'chat', 
+    description: 'Lightweight and cost-effective model for simple tasks.',
+    logoUrl: 'https://www.gstatic.com/lamda/images/gemini_sparkle_v002_d4735304ff6292a690345.svg'
+  },
+  // OpenAI
+  { 
+    id: 'openai/gpt-4o', 
+    name: 'GPT-4o', 
+    provider: 'OpenAI', 
+    type: 'chat', 
+    description: 'Omni model with high intelligence and vision capabilities.',
+    logoUrl: 'https://upload.wikimedia.org/wikipedia/commons/0/04/ChatGPT_logo.svg'
+  },
+  { 
+    id: 'openai/gpt-4o-mini', 
+    name: 'GPT-4o mini', 
+    provider: 'OpenAI', 
+    type: 'chat', 
+    description: 'Cost-efficient small model for simple tasks.',
+    logoUrl: 'https://upload.wikimedia.org/wikipedia/commons/0/04/ChatGPT_logo.svg'
+  },
+  { 
+    id: 'openai/o1', 
+    name: 'o1', 
+    provider: 'OpenAI', 
+    type: 'chat', 
+    description: 'Advanced reasoning model that thinks before answering.',
+    logoUrl: 'https://upload.wikimedia.org/wikipedia/commons/0/04/ChatGPT_logo.svg'
+  },
+  { 
+    id: 'openai/o3-mini', 
+    name: 'o3 mini', 
+    provider: 'OpenAI', 
+    type: 'chat', 
+    description: 'Fast reasoning model optimized for STEM and code.',
+    logoUrl: 'https://upload.wikimedia.org/wikipedia/commons/0/04/ChatGPT_logo.svg'
+  },
+  { 
+    id: 'openai/gpt-4.1', 
+    name: 'GPT-4.1', 
+    provider: 'OpenAI', 
+    type: 'chat', 
+    description: 'Flagship model for complex tasks and problem solving.',
+    logoUrl: 'https://upload.wikimedia.org/wikipedia/commons/0/04/ChatGPT_logo.svg'
+  },
+  { 
+    id: 'openai/gpt-5', 
+    name: 'GPT-5', 
+    provider: 'OpenAI', 
+    type: 'chat', 
+    description: 'Next-gen flagship model excelling at complex reasoning and agents.',
+    logoUrl: 'https://upload.wikimedia.org/wikipedia/commons/0/04/ChatGPT_logo.svg'
+  },
+  // Anthropic
+  { 
+    id: 'anthropic/claude-3.5-sonnet', 
+    name: 'Claude 3.5 Sonnet', 
+    provider: 'Anthropic', 
+    type: 'chat', 
+    description: 'State-of-the-art model excelling in coding, writing, and nuance.',
+    logoUrl: 'https://upload.wikimedia.org/wikipedia/commons/7/78/Anthropic_logo.svg'
+  },
+  { 
+    id: 'anthropic/claude-3.7-sonnet', 
+    name: 'Claude 3.7 Sonnet', 
+    provider: 'Anthropic', 
+    type: 'chat', 
+    description: 'First hybrid reasoning model, state-of-the-art for coding.',
+    logoUrl: 'https://upload.wikimedia.org/wikipedia/commons/7/78/Anthropic_logo.svg'
+  },
+  { 
+    id: 'anthropic/claude-3-opus', 
+    name: 'Claude 3 Opus', 
+    provider: 'Anthropic', 
+    type: 'chat', 
+    description: 'Highly capable model for complex analysis and creative tasks.',
+    logoUrl: 'https://upload.wikimedia.org/wikipedia/commons/7/78/Anthropic_logo.svg'
+  },
+  { 
+    id: 'anthropic/claude-haiku-4.5', 
+    name: 'Claude Haiku 4.5', 
+    provider: 'Anthropic', 
+    type: 'chat', 
+    description: 'Matches Sonnet 4 performance at lower cost and faster speeds.',
+    logoUrl: 'https://upload.wikimedia.org/wikipedia/commons/7/78/Anthropic_logo.svg'
+  },
+  // DeepSeek
+  { 
+    id: 'deepseek/deepseek-v3', 
+    name: 'DeepSeek V3', 
+    provider: 'DeepSeek', 
+    type: 'chat', 
+    description: 'Strong open-weights model with excellent coding performance.',
+    logoUrl: 'https://avatars.githubusercontent.com/u/146743329?s=200&v=4'
+  },
+  { 
+    id: 'deepseek/deepseek-r1', 
+    name: 'DeepSeek-R1', 
+    provider: 'DeepSeek', 
+    type: 'chat', 
+    description: 'Reasoning model optimized for math and logic via chain-of-thought.',
+    logoUrl: 'https://avatars.githubusercontent.com/u/146743329?s=200&v=4'
+  },
+  { 
+    id: 'deepseek/deepseek-v3.1', 
+    name: 'DeepSeek V3.1', 
+    provider: 'DeepSeek', 
+    type: 'chat', 
+    description: 'Post-trained model with extended context window.',
+    logoUrl: 'https://avatars.githubusercontent.com/u/146743329?s=200&v=4'
+  },
+  // xAI
+  { 
+    id: 'xai/grok-3', 
+    name: 'Grok 3', 
+    provider: 'xAI', 
+    type: 'chat', 
+    description: 'Flagship model with deep domain knowledge.',
+    logoUrl: 'https://upload.wikimedia.org/wikipedia/commons/5/57/X_logo_2023_%28white%29.png'
+  },
+  { 
+    id: 'xai/grok-3-mini', 
+    name: 'Grok 3 Mini', 
+    provider: 'xAI', 
+    type: 'chat', 
+    description: 'Efficient version of Grok for faster responses.',
+    logoUrl: 'https://upload.wikimedia.org/wikipedia/commons/5/57/X_logo_2023_%28white%29.png'
+  },
+  { 
+    id: 'xai/grok-4', 
+    name: 'Grok 4', 
+    provider: 'xAI', 
+    type: 'chat', 
+    description: 'Latest flagship offering unparalleled performance.',
+    logoUrl: 'https://upload.wikimedia.org/wikipedia/commons/5/57/X_logo_2023_%28white%29.png'
+  },
+  // Perplexity
+  { 
+    id: 'perplexity/sonar', 
+    name: 'Sonar', 
+    provider: 'Perplexity', 
+    type: 'chat', 
+    description: 'Online-connected model optimized for search and synthesis.',
+    logoUrl: 'https://upload.wikimedia.org/wikipedia/commons/1/1d/Perplexity_AI_logo.svg'
+  },
+  { 
+    id: 'perplexity/sonar-reasoning', 
+    name: 'Sonar Reasoning', 
+    provider: 'Perplexity', 
+    type: 'chat', 
+    description: 'Reasoning-focused model with search grounding.',
+    logoUrl: 'https://upload.wikimedia.org/wikipedia/commons/1/1d/Perplexity_AI_logo.svg'
+  },
+  // Meta
+  { 
+    id: 'meta/llama-3.3-70b-instruct', 
+    name: 'Llama 3.3 70B', 
+    provider: 'Meta', 
+    type: 'chat', 
+    description: 'Powerful open-source model with great general knowledge.',
+    logoUrl: 'https://upload.wikimedia.org/wikipedia/commons/a/ab/Meta-Logo.png'
+  },
+  // Mistral
+  { 
+    id: 'mistral/mistral-large', 
+    name: 'Mistral Large', 
+    provider: 'Mistral', 
+    type: 'chat', 
+    description: 'Flagship European model with strong multilingual skills.',
+    logoUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/dd/Mistral_AI_logo.svg/1200px-Mistral_AI_logo.svg.png'
+  },
+  { 
+    id: 'mistral/codestral', 
+    name: 'Codestral', 
+    provider: 'Mistral', 
+    type: 'chat', 
+    description: 'Specialized model for code generation and debugging.',
+    logoUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/dd/Mistral_AI_logo.svg/1200px-Mistral_AI_logo.svg.png'
+  },
+  // Alibaba
+  { 
+    id: 'alibaba/qwen-3-235b', 
+    name: 'Qwen 3 235B', 
+    provider: 'Alibaba', 
+    type: 'chat', 
+    description: 'Significant improvements in reasoning and tool usage.',
+    logoUrl: 'https://avatars.githubusercontent.com/u/1961952?s=200&v=4'
+  },
+  { 
+    id: 'alibaba/qwen3-coder-plus', 
+    name: 'Qwen 3 Coder Plus', 
+    provider: 'Alibaba', 
+    type: 'chat', 
+    description: 'Powerful Coding Agent excelling in tool calling.',
+    logoUrl: 'https://avatars.githubusercontent.com/u/1961952?s=200&v=4'
+  },
+  // Moonshot
+  {
+    id: 'moonshotai/kimi-k2',
+    name: 'Kimi K2',
+    provider: 'Moonshot AI',
+    type: 'chat',
+    description: 'Large-scale MoE model optimized for agentic capabilities.',
+    logoUrl: 'https://registry.npmmirror.com/@lobehub/icons-static-png/latest/files/light/moonshot.png'
+  },
+  // Zai
+  {
+    id: 'zai/glm-4.5',
+    name: 'GLM-4.5',
+    provider: 'Zai',
+    type: 'chat',
+    description: 'Foundation model engineered for intelligent agents.',
+    logoUrl: 'https://cdn.prod.website-files.com/650c3b59079d92475f37b68f/68884b909d8710af846d586f_zai.webp'
+  },
+
 
   // --- IMAGE MODELS ---
-  { id: 'google/gemini-2.5-flash-image', name: 'Gemini 2.5 Flash Image', provider: 'Google', type: 'image' },
-  { id: 'google/gemini-2.5-flash-image-preview', name: 'Gemini 2.5 Flash Image Preview', provider: 'Google', type: 'image' },
-  { id: 'google/gemini-3-pro-image', name: 'Gemini 3 Pro Image', provider: 'Google', type: 'image' },
-  { id: 'alibaba/qwen3-vl-thinking', name: 'Qwen3 VL Thinking', provider: 'Vercel', type: 'image' }, // Multimodal
-  { id: 'alibaba/qwen3-vl-instruct', name: 'Qwen3 VL Instruct', provider: 'Vercel', type: 'image' },
-  { id: 'alibaba/qwen3-235b-a22b-thinking', name: 'Qwen3 Thinking (Vision)', provider: 'Vercel', type: 'image' },
-  { id: 'free/qwen-qwen-image/p-1', name: 'Qwen Image (Free)', provider: 'Hugging Face', type: 'image' },
-  { id: 'free/midjourney/p-1', name: 'Midjourney (Free)', provider: 'Hugging Face', type: 'image' },
-  { id: 'free/hidream-ai-hidream/p-1', name: 'HiDream AI (Free)', provider: 'Hugging Face', type: 'image' },
-  { id: 'free/stable-diffusion-3-5-large/p-1', name: 'SD 3.5 Large (Free)', provider: 'Hugging Face', type: 'image' },
-  { id: 'free/flux-schnell/p-1', name: 'Flux Schnell (Free)', provider: 'Hugging Face', type: 'image' },
-  { id: 'qwen-image-edit', name: 'Qwen Image Edit', provider: 'Hugging Face', type: 'image' },
-  { id: 'flux-kontext-dev', name: 'FLUX Kontext Dev', provider: 'Hugging Face', type: 'image' },
-  { id: 'flux/dev', name: 'FLUX.1 Dev', provider: 'FAL.ai', type: 'image' },
-  { id: 'flux-pro', name: 'FLUX.1 Pro', provider: 'FAL.ai', type: 'image' },
-  { id: 'flux-pro/v1.1', name: 'FLUX.1 Pro v1.1', provider: 'FAL.ai', type: 'image' },
-  { id: 'flux-pro/v1.1-ultra', name: 'FLUX.1 Pro Ultra', provider: 'FAL.ai', type: 'image' },
-  { id: 'flux-realism', name: 'FLUX Realism', provider: 'FAL.ai', type: 'image' },
-  { id: 'flux/schnell', name: 'FLUX Schnell', provider: 'FAL.ai', type: 'image' },
-  { id: 'recraft/v3/text-to-image', name: 'Recraft V3', provider: 'FAL.ai', type: 'image' },
-  { id: 'reve/text-to-image', name: 'Reve', provider: 'FAL.ai', type: 'image' },
-  { id: 'hidream-i1-full', name: 'HiDream I1 Full', provider: 'FAL.ai', type: 'image' },
-  { id: 'flux-pro/kontext/text-to-image', name: 'FLUX Kontext Pro', provider: 'FAL.ai', type: 'image' },
-  { id: 'flux-pro/kontext/max/text-to-image', name: 'FLUX Kontext Max', provider: 'FAL.ai', type: 'image' },
-  { id: 'aura-flow', name: 'Aura Flow', provider: 'FAL.ai', type: 'image' },
-  { id: 'stable-diffusion-v3-medium', name: 'SD v3 Medium', provider: 'FAL.ai', type: 'image' },
-  { id: 'stable-diffusion-v3-large', name: 'SD v3 Large', provider: 'FAL.ai', type: 'image' },
-  { id: 'stable-diffusion-v3-large-turbo', name: 'SD v3 Large Turbo', provider: 'FAL.ai', type: 'image' },
-  { id: 'ideogram/v3', name: 'Ideogram v3', provider: 'FAL.ai', type: 'image' },
-  { id: 'minimax/image-01', name: 'MiniMax Image-01', provider: 'FAL.ai', type: 'image' },
-  { id: 'bytedance/seedream/v4/text-to-image', name: 'SeeDream v4', provider: 'FAL.ai', type: 'image' },
+  { 
+    id: 'google/gemini-2.5-flash-image', 
+    name: 'Gemini 2.5 Flash Image', 
+    provider: 'Google', 
+    type: 'image', 
+    description: 'Fast, high-quality image generation and editing.',
+    logoUrl: 'https://www.gstatic.com/lamda/images/gemini_sparkle_v002_d4735304ff6292a690345.svg'
+  },
+  { 
+    id: 'google/gemini-3-pro-image', 
+    name: 'Gemini 3 Pro Image', 
+    provider: 'Google', 
+    type: 'image', 
+    description: 'Studio-quality generation with unparalleled precision.',
+    logoUrl: 'https://www.gstatic.com/lamda/images/gemini_sparkle_v002_d4735304ff6292a690345.svg'
+  },
+  { 
+    id: 'flux/dev', 
+    name: 'FLUX.1 Dev', 
+    provider: 'FAL.ai', 
+    type: 'image', 
+    description: 'Open weights model with state-of-the-art prompt adherence.',
+    logoUrl: 'https://avatars.githubusercontent.com/u/164064024?s=200&v=4'
+  },
+  { 
+    id: 'flux/schnell', 
+    name: 'FLUX.1 Schnell', 
+    provider: 'FAL.ai', 
+    type: 'image', 
+    description: 'Hyper-fast distilled version of FLUX for rapid prototyping.',
+    logoUrl: 'https://avatars.githubusercontent.com/u/164064024?s=200&v=4'
+  },
+  { 
+    id: 'flux-pro/v1.1-ultra', 
+    name: 'FLUX 1.1 Pro Ultra', 
+    provider: 'FAL.ai', 
+    type: 'image', 
+    description: 'Premium version of FLUX with highest detail and raw mode.',
+    logoUrl: 'https://avatars.githubusercontent.com/u/164064024?s=200&v=4'
+  },
+  { 
+    id: 'recraft/v3/text-to-image', 
+    name: 'Recraft V3', 
+    provider: 'FAL.ai', 
+    type: 'image', 
+    description: 'Excellent for vector art, icons, and graphic design styles.',
+    logoUrl: 'https://registry.npmmirror.com/@lobehub/icons-static-png/latest/files/light/recraft.png'
+  },
+  { 
+    id: 'stable-diffusion-v3-large', 
+    name: 'SD v3 Large', 
+    provider: 'Stability AI', 
+    type: 'image', 
+    description: 'Stability AI\'s latest flagship model.',
+    logoUrl: 'https://custom.typingmind.com/assets/models/stability.png'
+  },
+  { 
+    id: 'ideogram/v3', 
+    name: 'Ideogram v3', 
+    provider: 'Ideogram', 
+    type: 'image', 
+    description: 'Best-in-class text rendering typography.',
+    logoUrl: 'https://cms.aicontentlabs.com/wp-content/uploads/2025/01/Ideogram-1.png'
+  },
+  { 
+    id: 'midjourney/v6', 
+    name: 'Midjourney v6', 
+    provider: 'Midjourney', 
+    type: 'image', 
+    description: 'Artistic and stylized image generation (Simulated).',
+    logoUrl: 'https://uxwing.com/wp-content/themes/uxwing/download/brands-and-social-media/midjourney-color-icon.png'
+  },
+  { 
+    id: 'minimax/image-01', 
+    name: 'MiniMax Image', 
+    provider: 'MiniMax', 
+    type: 'image', 
+    description: 'High fidelity Asian-centric photorealism.',
+    logoUrl: 'https://registry.npmmirror.com/@lobehub/icons-static-png/latest/files/light/minimax.png'
+  },
+  { 
+    id: 'bytedance/seedream/v4/text-to-image', 
+    name: 'SeeDream v4', 
+    provider: 'ByteDance', 
+    type: 'image', 
+    description: 'Advanced image generation model.',
+    logoUrl: 'https://registry.npmmirror.com/@lobehub/icons-static-png/latest/files/light/bytedance-color.png'
+  },
+  { 
+    id: 'aura-flow', 
+    name: 'Aura Flow', 
+    provider: 'FAL.ai', 
+    type: 'image', 
+    description: 'Aura Flow image generation.',
+    logoUrl: 'https://cdn-1.webcatalog.io/catalog/imagineart/imagineart-icon-filled-256.png'
+  },
 
   // --- VIDEO MODELS ---
-  { id: 'veo-3.1-fast-generate-preview', name: 'Veo 3.1 Fast', provider: 'Google', type: 'video', generationTime: 10, outputDuration: 8 },
-  { id: 'veo-3.1-generate-preview', name: 'Veo 3.1 Pro', provider: 'Google', type: 'video', generationTime: 60, outputDuration: 8 },
-  { id: 'veo3.1-fast-i2v', name: 'Veo 3.1 Fast I2V', provider: 'Hugging Face', type: 'video', generationTime: 15, outputDuration: 8 },
-  { id: 'sora-2-i2v', name: 'Sora 2 I2V', provider: 'Hugging Face', type: 'video', generationTime: 60, outputDuration: 10 },
-  { id: 'ltx-video', name: 'LTX Video', provider: 'Hugging Face', type: 'video', generationTime: 45, outputDuration: 5 },
-  { id: 'wan-2.2-i2v-a14b', name: 'Wan AI 2.2 I2V', provider: 'Hugging Face', type: 'video', generationTime: 40, outputDuration: 5 },
-  { id: 'wan-2.2-i2v-a14b-diffusers', name: 'Wan AI 2.2 I2V Diffusers', provider: 'Hugging Face', type: 'video', generationTime: 45, outputDuration: 5 },
-  { id: 'ltx-video-distilled', name: 'LTX Video Distilled', provider: 'Hugging Face', type: 'video', generationTime: 25, outputDuration: 5 },
-  { id: 'lynx', name: 'Lynx', provider: 'Hugging Face', type: 'video', generationTime: 30, outputDuration: 5 },
-  { id: 'hunyuan-video-i2v', name: 'Tencent Hunyuan I2V', provider: 'Hugging Face', type: 'video', generationTime: 50, outputDuration: 5 },
-  { id: 'skyreels-v1-hunyuan-i2v', name: 'SkyReels V1', provider: 'Hugging Face', type: 'video', generationTime: 55, outputDuration: 5 },
-  { id: 'free/wan-2.1-i2v-14b-720p', name: 'Wan AI 2.1 I2V 720p', provider: 'Hugging Face', type: 'video', generationTime: 35, outputDuration: 5 },
-  { id: 'Runway-Gen4', name: 'Runway Gen4', provider: 'Replicate', type: 'video', generationTime: 50, outputDuration: 5 },
-  { id: 'Runway-Gen4-Turbo', name: 'Runway Gen4 Turbo', provider: 'Replicate', type: 'video', generationTime: 15, outputDuration: 5 },
-  { id: 'sora-2', name: 'Sora 2', provider: 'Hugging Face', type: 'video', generationTime: 60, outputDuration: 10 },
-  { id: 'akhaliq-veo3.1-fast', name: 'Veo 3.1 Fast (HF)', provider: 'Hugging Face', type: 'video', generationTime: 12, outputDuration: 8 },
-  { id: 'free/wan-ai-wan2.1-t2v-14b', name: 'Wan AI 2.1 T2V', provider: 'Hugging Face', type: 'video', generationTime: 40, outputDuration: 5 },
-  { id: 'wan-ai-wan2.2-t2v-a14b', name: 'Wan AI 2.2 T2V', provider: 'Hugging Face', type: 'video', generationTime: 45, outputDuration: 5 },
-  { id: 'zai-org-cogvideox-5b', name: 'CogVideoX 5B', provider: 'Hugging Face', type: 'video', generationTime: 30, outputDuration: 6 },
-  { id: 'tencent-hunyuanvideo', name: 'Tencent Hunyuan', provider: 'Hugging Face', type: 'video', generationTime: 50, outputDuration: 5 },
-  { id: 'kling-video/v2.5-turbo/pro/text-to-video', name: 'Kling Video v2.5 Turbo', provider: 'FAL.ai', type: 'video', generationTime: 15, outputDuration: 5 },
-  { id: 'minimax/hailuo-02/standard/text-to-video', name: 'Hailuo AI 0.2 Std', provider: 'FAL.ai', type: 'video', generationTime: 30, outputDuration: 6 },
-  { id: 'minimax/hailuo-02/pro/text-to-video', name: 'Hailuo AI 0.2 Pro', provider: 'FAL.ai', type: 'video', generationTime: 60, outputDuration: 6 },
-  { id: 'minimax/hailuo-2.3/standard/text-to-video', name: 'Hailuo AI 2.3 Std', provider: 'FAL.ai', type: 'video', generationTime: 35, outputDuration: 6 },
-  { id: 'minimax/hailuo-2.3/pro/text-to-video', name: 'Hailuo AI 2.3 Pro', provider: 'FAL.ai', type: 'video', generationTime: 70, outputDuration: 6 },
-  { id: 'pika/v2.2/text-to-video', name: 'Pika v2.2', provider: 'FAL.ai', type: 'video', generationTime: 20, outputDuration: 3 },
-
-  // --- EMBEDDING MODELS ---
-  { id: 'alibaba/qwen3-embedding-0.6b', name: 'Qwen3 Embedding 0.6B', provider: 'Vercel', type: 'embedding' },
-  { id: 'alibaba/qwen3-embedding-4b', name: 'Qwen3 Embedding 4B', provider: 'Vercel', type: 'embedding' },
-  { id: 'alibaba/qwen3-embedding-8b', name: 'Qwen3 Embedding 8B', provider: 'Vercel', type: 'embedding' },
-  { id: 'google/gemini-embedding-001', name: 'Gemini Embedding 001', provider: 'Google', type: 'embedding' },
-  { id: 'google/text-embedding-005', name: 'Text Embedding 005', provider: 'Google', type: 'embedding' },
-  { id: 'google/text-multilingual-embedding-002', name: 'Text Multilingual 002', provider: 'Google', type: 'embedding' },
-  { id: 'mistral/codestral-embed', name: 'Codestral Embed', provider: 'Vercel', type: 'embedding' },
-  { id: 'mistral/mistral-embed', name: 'Mistral Embed', provider: 'Vercel', type: 'embedding' },
-  { id: 'openai/text-embedding-3-large', name: 'Text Embedding 3 Large', provider: 'Vercel', type: 'embedding' },
-  { id: 'openai/text-embedding-3-small', name: 'Text Embedding 3 Small', provider: 'Vercel', type: 'embedding' },
-  { id: 'openai/text-embedding-ada-002', name: 'Text Embedding Ada 002', provider: 'Vercel', type: 'embedding' },
-  { id: 'amazon/titan-embed-text-v2/p-2', name: 'Titan Embed Text v2', provider: 'Vercel', type: 'embedding' },
-
-  // --- SAFETY MODELS ---
-  { id: 'openai/gpt-oss-safeguard-20b', name: 'GPT OSS Safeguard 20B', provider: 'Vercel', type: 'safety' },
-
-  // --- OTHER (TTS, Music, etc.) ---
-  { id: 'free/hexgrad/Kokoro-82M', name: 'Kokoro 82M (TTS)', provider: 'HuggingFace', type: 'other' },
-  { id: 'free/ResembleAI/chatterbox', name: 'Chatterbox (TTS)', provider: 'HuggingFace', type: 'other' },
-  { id: 'free/canopylabs/orpheus-3b-0.1-ft', name: 'Orpheus 3B (TTS)', provider: 'HuggingFace', type: 'other' },
-  { id: 'beatoven/music-generation', name: 'Beatoven Music', provider: 'Fal Music', type: 'other' },
-  { id: 'cassetteai/music-generator', name: 'CassetteAI Music', provider: 'Fal Music', type: 'other' },
-  { id: 'minimax-music/v2', name: 'MiniMax Music v2', provider: 'Fal Music', type: 'other' },
-  { id: 'leonardoai/lucid-origin', name: 'Leonardo AI Lucid', provider: 'Replicate', type: 'image' },
+  { 
+    id: 'veo-3.1-fast-generate-preview', 
+    name: 'Veo 3.1 Fast', 
+    provider: 'Google', 
+    type: 'video', 
+    generationTime: 12, 
+    outputDuration: 8, 
+    description: 'Fast video generation for quick previews.',
+    logoUrl: 'https://www.gstatic.com/lamda/images/gemini_sparkle_v002_d4735304ff6292a690345.svg'
+  },
+  { 
+    id: 'veo-3.1-generate-preview', 
+    name: 'Veo 3.1 Pro', 
+    provider: 'Google', 
+    type: 'video', 
+    generationTime: 60, 
+    outputDuration: 8, 
+    description: 'High-quality 1080p video generation.',
+    logoUrl: 'https://www.gstatic.com/lamda/images/gemini_sparkle_v002_d4735304ff6292a690345.svg'
+  },
+  { 
+    id: 'sora-2', 
+    name: 'Sora 2', 
+    provider: 'OpenAI', 
+    type: 'video', 
+    generationTime: 75, 
+    outputDuration: 10, 
+    description: 'Advanced video model with complex physics simulation.',
+    logoUrl: 'https://cdn.openai.com/nf2/nf2-lp/misc/dark-mode-icon.png'
+  },
+  { 
+    id: 'kling-video/v2.5-turbo/pro/text-to-video', 
+    name: 'Kling 2.5 Turbo', 
+    provider: 'Kling AI', 
+    type: 'video', 
+    generationTime: 45, 
+    outputDuration: 5, 
+    description: 'High motion fidelity and realistic textures.',
+    logoUrl: 'https://registry.npmmirror.com/@lobehub/icons-static-png/latest/files/dark/kling-color.png'
+  },
+  { 
+    id: 'minimax/hailuo-02/pro/text-to-video', 
+    name: 'Hailuo AI 0.2 Pro', 
+    provider: 'MiniMax', 
+    type: 'video', 
+    generationTime: 30, 
+    outputDuration: 6, 
+    description: 'Excellent video consistency and motion quality.',
+    logoUrl: 'https://registry.npmmirror.com/@lobehub/icons-static-png/latest/files/dark/hailuo-color.png'
+  },
+  { 
+    id: 'runway-gen4-turbo', 
+    name: 'Runway Gen-4 Turbo', 
+    provider: 'Runway', 
+    type: 'video', 
+    generationTime: 60, 
+    outputDuration: 10, 
+    description: 'Creative video generation with advanced controls.',
+    logoUrl: 'https://uxwing.com/wp-content/themes/uxwing/download/brands-and-social-media/runway-ai-icon.png'
+  },
+  { 
+    id: 'luma/dream-machine', 
+    name: 'Dream Machine', 
+    provider: 'Luma', 
+    type: 'video', 
+    generationTime: 40, 
+    outputDuration: 5, 
+    description: 'Fast, high-quality video generation.',
+    logoUrl: 'https://registry.npmmirror.com/@lobehub/icons-static-png/latest/files/light/luma.png'
+  },
+  { 
+    id: 'pika/v2.2/text-to-video', 
+    name: 'Pika 2.2', 
+    provider: 'Pika', 
+    type: 'video', 
+    generationTime: 25, 
+    outputDuration: 3, 
+    description: 'Specialized for animation and stylistic videos.',
+    logoUrl: 'https://registry.npmmirror.com/@lobehub/icons-static-png/latest/files/light/pika.png'
+  },
+  { 
+    id: 'hunyuan-video-i2v', 
+    name: 'Hunyuan Video', 
+    provider: 'Tencent', 
+    type: 'video', 
+    generationTime: 50, 
+    outputDuration: 5, 
+    description: 'Open source video model with strong coherence.',
+    logoUrl: 'https://registry.npmmirror.com/@lobehub/icons-static-png/latest/files/dark/hunyuan-color.png'
+  },
+  { 
+    id: 'ltx-video', 
+    name: 'LTX Video', 
+    provider: 'Lightricks', 
+    type: 'video', 
+    generationTime: 40, 
+    outputDuration: 5, 
+    description: 'Image-to-video generation model.',
+    logoUrl: 'https://vectorseek.com/wp-content/uploads/2025/01/Qwen-Ai-Logo-PNG-Vector.png'
+  },
+  { 
+    id: 'wan-2.2-i2v-a14b', 
+    name: 'Wan AI 2.2', 
+    provider: 'Wan AI', 
+    type: 'video', 
+    generationTime: 45, 
+    outputDuration: 5, 
+    description: 'Image-to-video generation model.',
+    logoUrl: 'https://vectorseek.com/wp-content/uploads/2025/01/Qwen-Ai-Logo-PNG-Vector.png'
+  },
 ];
 
 export const RESOLUTIONS = [

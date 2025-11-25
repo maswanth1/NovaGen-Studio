@@ -1,8 +1,9 @@
+
 import React, { useState } from 'react';
-import { Image as ImageIcon, Wand2, Upload, AlertCircle, Loader2, X, Palette, Eraser, ScanFace } from 'lucide-react';
+import { Image as ImageIcon, Wand2, Upload, AlertCircle, Loader2, X, Palette, Eraser, ScanFace, Trash2, Download, Sparkles } from 'lucide-react';
 import { Model, ImageConfig } from '../../types';
 import { RESOLUTIONS } from '../../constants';
-import { generateImage } from '../../services/geminiService';
+import { generateImage, enhancePrompt } from '../../services/geminiService';
 
 interface ImagePanelProps {
   models: Model[];
@@ -21,6 +22,7 @@ const PRESETS = [
 const ImagePanel: React.FC<ImagePanelProps> = ({ models }) => {
   const imageModels = models.filter(m => m.type === 'image');
   const [isLoading, setIsLoading] = useState(false);
+  const [isEnhancing, setIsEnhancing] = useState(false);
   const [generatedImages, setGeneratedImages] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
 
@@ -46,7 +48,6 @@ const ImagePanel: React.FC<ImagePanelProps> = ({ models }) => {
       const reader = new FileReader();
       reader.onloadend = () => {
         const base64String = reader.result as string;
-        // Remove data URL prefix (e.g., "data:image/png;base64,")
         const base64Data = base64String.split(',')[1];
         setConfig({ 
           ...config, 
@@ -55,7 +56,6 @@ const ImagePanel: React.FC<ImagePanelProps> = ({ models }) => {
         });
       };
       reader.readAsDataURL(file);
-      // Reset input value so the same file can be selected again
       e.target.value = '';
     }
   };
@@ -67,12 +67,10 @@ const ImagePanel: React.FC<ImagePanelProps> = ({ models }) => {
   const applyPreset = (preset: typeof PRESETS[0]) => {
     let newPrompt = config.prompt.trim();
     const suffix = preset.promptSuffix;
-    const cleanSuffix = suffix.replace(/^, /, ''); // Remove leading comma space for check
+    const cleanSuffix = suffix.replace(/^, /, '');
 
-    // Avoid adding if already present (simple check)
     if (!newPrompt.includes(cleanSuffix)) {
         if (newPrompt.length > 0) {
-             // Add with comma if prompt has content and doesn't end with one
              if (!newPrompt.endsWith(',')) {
                  newPrompt += ',';
              }
@@ -89,6 +87,19 @@ const ImagePanel: React.FC<ImagePanelProps> = ({ models }) => {
     });
   };
 
+  const handleEnhancePrompt = async () => {
+    if (!config.prompt) return;
+    setIsEnhancing(true);
+    try {
+      const enhanced = await enhancePrompt(config.prompt, 'image');
+      setConfig({ ...config, prompt: enhanced });
+    } catch (e) {
+      console.error("Enhancement failed", e);
+    } finally {
+      setIsEnhancing(false);
+    }
+  };
+
   const handleGenerate = async () => {
     if (!config.prompt) {
       setError("Please enter a prompt");
@@ -102,12 +113,12 @@ const ImagePanel: React.FC<ImagePanelProps> = ({ models }) => {
 
     setIsLoading(true);
     setError(null);
-    setGeneratedImages([]);
 
     try {
       const images = await generateImage(config);
       if (images.length > 0) {
-        setGeneratedImages(images);
+        // Append new images to the top of the gallery
+        setGeneratedImages(prev => [...images, ...prev]);
       } else {
         setError("No images were returned by the model.");
       }
@@ -202,7 +213,6 @@ const ImagePanel: React.FC<ImagePanelProps> = ({ models }) => {
                     </div>
                 </div>
                 
-                {/* Presets Row (Hidden in Edit mode for simplicity, or can be used for style transfer) */}
                 {config.mode !== 'edit' && (
                   <div className="flex gap-2 overflow-x-auto pb-2 custom-scrollbar mask-linear scroll-smooth">
                       {PRESETS.map(preset => (
@@ -228,14 +238,29 @@ const ImagePanel: React.FC<ImagePanelProps> = ({ models }) => {
                             : "A futuristic robot painting a canvas, detailed, 8k..."
                         }
                     />
+                    
+                    {/* Prompt Actions */}
+                    <div className="absolute right-2 top-2 flex flex-col gap-1">
+                        {config.prompt && (
+                            <button 
+                                onClick={() => setConfig({...config, prompt: ''})}
+                                className="p-1.5 rounded-md text-slate-500 hover:bg-slate-800 hover:text-slate-300 transition-colors"
+                                title="Clear Prompt"
+                            >
+                                <Eraser size={14} />
+                            </button>
+                        )}
+                    </div>
+                    
                     {config.prompt && (
-                        <button 
-                            onClick={() => setConfig({...config, prompt: ''})}
-                            className="absolute right-3 top-3 p-1 rounded-md text-slate-500 hover:bg-slate-800 hover:text-slate-300 transition-colors"
-                            title="Clear Prompt"
-                        >
-                            <Eraser size={14} />
-                        </button>
+                      <button 
+                        onClick={handleEnhancePrompt}
+                        disabled={isEnhancing}
+                        className="absolute right-2 bottom-2 p-1.5 rounded-md bg-indigo-500/20 hover:bg-indigo-500/40 text-indigo-400 transition-colors"
+                        title="Enhance Prompt with Gemini"
+                      >
+                        {isEnhancing ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}
+                      </button>
                     )}
                 </div>
             </div>
@@ -268,6 +293,25 @@ const ImagePanel: React.FC<ImagePanelProps> = ({ models }) => {
                   <option value={4}>4</option>
                 </select>
             </div>
+
+             <div className="space-y-1.5">
+                <div className="flex justify-between">
+                    <label className="text-xs font-medium text-slate-400">Seed</label>
+                    <button 
+                        onClick={() => setConfig({ ...config, seed: Math.floor(Math.random() * 1000000) })}
+                        className="text-[10px] text-indigo-400 hover:text-indigo-300"
+                    >
+                        Randomize
+                    </button>
+                </div>
+                <input 
+                    type="number" 
+                    value={config.seed ?? ''}
+                    placeholder="Random"
+                    onChange={(e) => setConfig({ ...config, seed: e.target.value ? parseInt(e.target.value) : null })}
+                    className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-2 text-xs text-slate-300 outline-none"
+                />
+            </div>
         </div>
 
         {error && (
@@ -291,22 +335,38 @@ const ImagePanel: React.FC<ImagePanelProps> = ({ models }) => {
         </button>
       </div>
 
-      {/* Output Area */}
+      {/* Output Area / Gallery */}
       <div className="rounded-2xl bg-slate-900/95 border border-slate-800 shadow-lg p-4 flex flex-col min-h-[400px]">
         <div className="flex justify-between items-center mb-4 pb-4 border-b border-slate-800">
             <h3 className="text-sm font-semibold text-white">Gallery</h3>
-            <span className="text-xs text-slate-500">Recent generations</span>
+            <div className="flex items-center gap-2">
+                <span className="text-xs text-slate-500">{generatedImages.length} items</span>
+                {generatedImages.length > 0 && (
+                    <button 
+                        onClick={() => setGeneratedImages([])}
+                        className="p-1.5 rounded-md hover:bg-red-500/10 text-slate-500 hover:text-red-400 transition-colors"
+                        title="Clear Gallery"
+                    >
+                        <Trash2 size={14} />
+                    </button>
+                )}
+            </div>
         </div>
         
         {generatedImages.length > 0 ? (
-          <div className="grid grid-cols-1 gap-4 overflow-y-auto max-h-[600px] custom-scrollbar">
+          <div className="grid grid-cols-1 gap-4 overflow-y-auto max-h-[calc(100vh-250px)] custom-scrollbar pr-1">
             {generatedImages.map((img, idx) => (
-              <div key={idx} className="relative group rounded-xl overflow-hidden border border-slate-800">
+              <div key={idx} className="relative group rounded-xl overflow-hidden border border-slate-800 bg-black/20">
                 <img src={img} alt={`Generated ${idx}`} className="w-full h-auto object-cover" />
-                <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                  <a href={img} download={`generated-image-${idx}.png`} className="px-3 py-1 bg-white/10 backdrop-blur-md rounded-full text-xs text-white border border-white/20 hover:bg-white/20">
-                    Download
-                  </a>
+                
+                {/* Overlay Actions */}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-end p-4">
+                  <div className="flex gap-2 justify-center">
+                    <a href={img} download={`nova-gen-${Date.now()}-${idx}.png`} className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-white/10 backdrop-blur-md rounded-lg text-xs font-medium text-white border border-white/20 hover:bg-white/20 transition-colors">
+                      <Download size={14} />
+                      Download
+                    </a>
+                  </div>
                 </div>
               </div>
             ))}
@@ -326,8 +386,8 @@ const ImagePanel: React.FC<ImagePanelProps> = ({ models }) => {
                     <ImageIcon size={24} />
                 </div>
                 <div className="text-center">
-                    <p className="text-sm text-slate-400">No images yet</p>
-                    <p className="text-xs text-slate-600 mt-1">Configure settings and click generate</p>
+                    <p className="text-sm text-slate-400">Gallery is empty</p>
+                    <p className="text-xs text-slate-600 mt-1">Images you create will appear here</p>
                 </div>
               </>
             )}
